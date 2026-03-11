@@ -1,5 +1,6 @@
 require('./env');
 const express = require('express');
+const { seedProducts } = require('./seed');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -37,6 +38,12 @@ app.use((err, req, res, next) => {
   res.status(status).json({ error: err.message || 'Internal Server Error' });
 });
 
-app.listen(PORT, () => {
-  console.log(`API escuchando en puerto ${PORT}`);
-});
+seedProducts()
+  .catch((err) => {
+    console.error('Error al ejecutar seed de productos:', err);
+  })
+  .finally(() => {
+    app.listen(PORT, () => {
+      console.log(`API escuchando en puerto ${PORT}`);
+    });
+  });
